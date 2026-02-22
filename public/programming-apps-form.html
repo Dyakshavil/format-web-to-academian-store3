@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برمجة وتطبيقات - الخدمات الجامعية</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* ===== TYPE SELECTOR ===== */
+        .type-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .type-card {
+            border: 2px solid var(--border, #e5e7eb);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: var(--card-bg, #fff);
+        }
+        .type-card:hover {
+            border-color: var(--primary, #6366f1);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(99,102,241,.15);
+        }
+        .type-card.active {
+            border-color: var(--primary, #6366f1);
+            background: linear-gradient(135deg,rgba(99,102,241,.08),rgba(168,85,247,.08));
+            box-shadow: 0 6px 20px rgba(99,102,241,.2);
+        }
+        .type-card .type-icon { font-size: 2.2rem; margin-bottom: .5rem; }
+        .type-card h3 { font-size: 1rem; margin: 0 0 .3rem; }
+        .type-card p  { font-size: .8rem; color: #6b7280; margin: 0; }
+
+        /* ===== SUB-FORMS ===== */
+        .sub-form { display: none; }
+        .sub-form.active { display: block; }
+
+        /* ===== PAGE BUILDER ===== */
+        .page-entry {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: .8rem;
+            background: #fafafa;
+            position: relative;
+        }
+        .page-entry-header {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            margin-bottom: .6rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        .page-entry-header .page-num {
+            background: var(--primary,#6366f1);
+            color:#fff;
+            border-radius:50%;
+            width:24px;
+            height:24px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:.8rem;
+            flex-shrink:0;
+        }
+        .remove-page-btn {
+            position: absolute;
+            top: .6rem;
+            left: .6rem;
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 6px;
+            padding: .2rem .5rem;
+            cursor: pointer;
+            font-size:.8rem;
+            transition: background .2s;
+        }
+        .remove-page-btn:hover { background: #fca5a5; }
+
+        .add-page-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            width: 100%;
+            padding: .7rem;
+            border: 2px dashed #d1d5db;
+            border-radius: 10px;
+            background: transparent;
+            color: #6b7280;
+            font-size: .9rem;
+            cursor: pointer;
+            transition: all .2s;
+            margin-top: .4rem;
+        }
+        .add-page-btn:hover {
+            border-color: var(--primary,#6366f1);
+            color: var(--primary,#6366f1);
+        }
+
+        /* ===== TOGGLE BUTTONS ===== */
+        .toggles-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: .5rem;
+        }
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: .5rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            position: relative;
+        }
+        .toggle-item:hover {
+            border-color: var(--primary, #6366f1);
+            background: #f9fafb;
+        }
+        /* Style when checked - using both :has and .on for compatibility */
+        .toggle-item:has(input:checked),
+        .toggle-item.on {
+            background: rgba(99,102,241,.1) !important;
+            border-color: var(--primary, #6366f1) !important;
+            color: var(--primary, #6366f1);
+            font-weight: 600;
+        }
+        .toggle-item input[type=checkbox] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-item span::before {
+            content: '○ ';
+            margin-left: 4px;
+        }
+        .toggle-item:has(input:checked) span::before,
+        .toggle-item.on span::before {
+            content: '● ';
+        }
+
+        /* ===== VOICE ENTRIES ===== */
+        .voice-entry {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: .8rem;
+            background: #fafafa;
+            position: relative;
+        }
+        .remove-voice-btn {
+            position: absolute;
+            top: .6rem;
+            left: .6rem;
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 6px;
+            padding: .2rem .5rem;
+            cursor: pointer;
+            font-size:.8rem;
+        }
+
+        /* ===== SECTION DIVIDER ===== */
+        .section-divider {
+            border: none;
+            border-top: 1px dashed #d1d5db;
+            margin: 1.5rem 0;
+        }
+        .section-label {
+            font-size: .85rem;
+            font-weight: 700;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-bottom: .7rem;
+        }
+
+        @media(max-width:600px){
+            .type-selector { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">🎓 الخدمات الجامعية</div>
+            <ul class="nav-links">
+                <li><a href="index.html">الرئيسية</a></li>
+                <li><a href="my-orders.html">طلباتي</a></li>
+                <li><a href="admin-panel.html">لوحة التحكم</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="form-container fade-in">
+            <h2>🖥️ برمجة وتطبيقات</h2>
+            <p class="text-secondary mb-lg">اختر نوع ما تحتاجه وسنبدأ العمل فوراً</p>
+
+            <!-- ===== STEP 1: TYPE SELECTOR ===== -->
+            <div class="type-selector" id="typeSelector">
+                <div class="type-card" onclick="selectType('game')" id="card-game">
+                    <div class="type-icon">🎮</div>
+                    <h3>لعبة بسيطة</h3>
+                    <p>لعبة 2D بسيطة بصفحات متعددة وستايل مخصص</p>
+                </div>
+                <div class="type-card" onclick="selectType('program')" id="card-program">
+                    <div class="type-icon">💻</div>
+                    <h3>برنامج بسيط</h3>
+                    <p>برنامج أو تطبيق بسيط بمنطق واضح وصفحات محددة</p>
+                </div>
+                <div class="type-card" onclick="selectType('project')" id="card-project">
+                    <div class="type-icon">🚀</div>
+                    <h3>مشروع أكبر</h3>
+                    <p>نظام كامل أو مشروع تخرج بمنطق ومكونات متعددة</p>
+                </div>
+            </div>
+
+            <!-- ===== COMMON FIELDS ===== -->
+            <div id="commonFields" style="display:none;">
+                <div class="form-group">
+                    <label for="customerName">الاسم الكامل *</label>
+                    <input type="text" id="customerName" name="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerEmail">البريد الإلكتروني *</label>
+                    <input type="email" id="customerEmail" name="customerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="deadline">الموعد النهائي *</label>
+                    <input type="date" id="deadline" name="deadline" required>
+                </div>
+            </div>
+
+            <!-- =========================================
+                 FORM 1: SIMPLE GAME
+            ========================================= -->
+            <div class="sub-form" id="form-game">
+                <hr class="section-divider">
+                <p class="section-label">🎮 تفاصيل اللعبة</p>
+
+                <div class="form-group">
+                    <label for="gameDesc">وصف اللعبة *</label>
+                    <textarea id="gameDesc" name="gameDesc" placeholder="اشرح فكرة اللعبة بالتفصيل: ما هدفها؟ كيف تُلعب؟ ما القصة أو السيناريو؟" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="gameStyle">ستايل / نوع اللعبة *</label>
+                    <select id="gameStyle" name="gameStyle" required>
+                        <option value="">اختر الستايل</option>
+                        <option value="platform">منصات (Platformer) - مثل ماريو</option>
+                        <option value="puzzle">ألغاز (Puzzle) - مثل Tetris</option>
+                        <option value="runner">هروب لا نهائي (Endless Runner)</option>
+                        <option value="kids">لعبة أطفال (Kids / Educational)</option>
+                        <option value="quiz">اختبارات ومعلومات (Quiz / Trivia)</option>
+                        <option value="strategy">استراتيجية بسيطة (Strategy)</option>
+                        <option value="arcade">أركيد كلاسيك (Arcade)</option>
+                        <option value="adventure">مغامرة بسيطة (Adventure)</option>
+                        <option value="other">أخرى (اذكرها في الوصف)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="gameLevels">عدد المراحل</label>
+                    <select id="gameLevels" name="gameLevels">
+                        <option value="single">مرحلة واحدة فقط</option>
+                        <option value="multi2">مرحلتان (2)</option>
+                        <option value="multi3">ثلاث مراحل (3)</option>
+                        <option value="multi5">خمس مراحل (5)</option>
+                        <option value="custom">عدد مخصص (اذكره في الوصف)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="gameLang">لغة البرمجة *</label>
+                    <select id="gameLang" name="gameLang" required>
+                        <option value="">اختر اللغة</option>
+                        <option value="Python">Python (Pygame)</option>
+                        <option value="Java">Java (JavaFX / Swing)</option>
+                        <option value="Scratch">Scratch (للمبتدئين)</option>
+                        <option value="GDScript">GDScript (Godot Engine)</option>
+                        <option value="other">أخرى (اذكرها في الملاحظات)</option>
+                    </select>
+                </div>
+
+                <hr class="section-divider">
+                <p class="section-label">📄 صفحات / شاشات اللعبة</p>
+                <p class="text-secondary" style="font-size:.85rem;margin-bottom:1rem;">
+                    حدد كم شاشة تريد وما دور كل شاشة. (أضف بقدر ما تحتاج)
+                </p>
+
+                <div id="gamePagesContainer"></div>
+                <button type="button" class="add-page-btn" onclick="addGamePage()">
+                    ➕ إضافة شاشة / صفحة
+                </button>
+
+                <hr class="section-divider">
+                <p class="section-label">🎛️ عناصر اختيارية</p>
+
+                <div class="form-group">
+                    <label>أزرار الواجهة (اختر ما تريده في اللعبة)</label>
+                    <div class="toggles-row">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="btn-home" name="btnHome">
+                            <span>🏠 زر الرئيسية (Home)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="btn-sound" name="btnSound">
+                            <span>🔊 زر الصوت (Sound On/Off)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="btn-pause" name="btnPause">
+                            <span>⏸️ زر الإيقاف المؤقت</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="btn-score" name="btnScore">
+                            <span>🏆 عداد النقاط (Score)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="btn-timer" name="btnTimer">
+                            <span>⏱️ مؤقت زمني (Timer)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="btn-lives" name="btnLives">
+                            <span>❤️ أرواح / حياة (Lives)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>هل تريد أصوات بشرية (تعليق صوتي / إرشادات منطوقة)؟</label>
+                    <div class="toggles-row">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="hasVoice" name="hasVoice" onchange="toggleVoiceSection(this)">
+                            <span>🎙️ نعم، أريد أصوات بشرية</span>
+                        </label>
+                    </div>
+                    <div id="voiceSection" style="display:none; margin-top:1rem;">
+                        <div id="voiceContainer"></div>
+                        <button type="button" class="add-page-btn" onclick="addVoice()">
+                            ➕ إضافة صوت / تعليق
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="gameNotes">ملاحظات إضافية</label>
+                    <textarea id="gameNotes" name="gameNotes" placeholder="أي تفاصيل أخرى عن الألوان، الشخصيات، الأصوات، متطلبات الأستاذ..."></textarea>
+                </div>
+            </div>
+
+            <!-- =========================================
+                 FORM 2: SIMPLE PROGRAM
+            ========================================= -->
+            <div class="sub-form" id="form-program">
+                <hr class="section-divider">
+                <p class="section-label">💻 تفاصيل البرنامج</p>
+
+                <div class="form-group">
+                    <label for="progDesc">وصف البرنامج *</label>
+                    <textarea id="progDesc" name="progDesc" placeholder="اشرح بالتفصيل ماذا يفعل البرنامج وما هدفه الأساسي..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="progGoal">هدف البرنامج / ما المشكلة التي يحلها؟ *</label>
+                    <textarea id="progGoal" name="progGoal" placeholder="مثال: برنامج يحسب المعدل التراكمي للطالب، أو برنامج لإدارة قائمة مهام..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="progFeatures">المميزات والوظائف المطلوبة *</label>
+                    <textarea id="progFeatures" name="progFeatures" placeholder="مثال: إدخال البيانات من المستخدم - حفظ البيانات - عرض نتائج - طباعة تقرير..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="progLang">لغة البرمجة *</label>
+                    <select id="progLang" name="progLang" required>
+                        <option value="">اختر اللغة</option>
+                        <option value="Python">Python</option>
+                        <option value="Java">Java</option>
+                        <option value="C++">C++</option>
+                        <option value="C">C</option>
+                        <option value="C#">C# (الفئة العادية)</option>
+                        <option value="other">أخرى (اذكرها في الملاحظات)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="progInterface">نوع الواجهة</label>
+                    <select id="progInterface" name="progInterface">
+                        <option value="console">Console / Terminal (نصي)</option>
+                        <option value="gui">واجهة رسومية (GUI)</option>
+                        <option value="doesntmatter">أي طريقة مناسبة</option>
+                    </select>
+                </div>
+
+                <hr class="section-divider">
+                <p class="section-label">📄 شاشات / وحدات البرنامج</p>
+                <p class="text-secondary" style="font-size:.85rem;margin-bottom:1rem;">
+                    حدد الشاشات أو الوحدات الرئيسية في البرنامج (مثل: شاشة الرئيسية، شاشة الإدخال، شاشة النتائج...)
+                </p>
+                <div id="progPagesContainer"></div>
+                <button type="button" class="add-page-btn" onclick="addProgPage()">
+                    ➕ إضافة شاشة / وحدة
+                </button>
+
+                <hr class="section-divider">
+
+                <div class="form-group">
+                    <label for="progNotes">ملاحظات إضافية</label>
+                    <textarea id="progNotes" name="progNotes" placeholder="متطلبات الأستاذ، مكتبات معينة، أي قيود أو تفاصيل أخرى..."></textarea>
+                </div>
+            </div>
+
+            <!-- =========================================
+                 FORM 3: BIG PROJECT
+            ========================================= -->
+            <div class="sub-form" id="form-project">
+                <hr class="section-divider">
+                <p class="section-label">🚀 تفاصيل المشروع</p>
+
+                <div class="form-group">
+                    <label for="projTitle">اسم / عنوان المشروع *</label>
+                    <input type="text" id="projTitle" name="projTitle" placeholder="مثال: نظام إدارة مكتبة، موقع تجارة إلكترونية، تطبيق موبايل للصحة..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="projType">نوع المشروع *</label>
+                    <select id="projType" name="projType" required>
+                        <option value="">اختر النوع</option>
+                        <option value="webapp">تطبيق ويب (Web Application)</option>
+                        <option value="desktop">تطبيق سطح مكتب (Desktop App)</option>
+                        <option value="mobile">تطبيق موبايل (Mobile App)</option>
+                        <option value="dbsystem">نظام قاعدة بيانات (Database System)</option>
+                        <option value="management">نظام إدارة (Management System)</option>
+                        <option value="api">خدمة API / Backend</option>
+                        <option value="ml">مشروع ذكاء اصطناعي / Machine Learning</option>
+                        <option value="embedded">مشروع مدمج / Arduino / IoT</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="projPlatform">المنصة / التقنية المطلوبة</label>
+                    <select id="projPlatform" name="projPlatform">
+                        <option value="">اختر أو اذكر في الوصف</option>
+                        <optgroup label="ويب">
+                            <option value="html-css-js">HTML / CSS / JavaScript (Vanilla)</option>
+                            <option value="react">React.js</option>
+                            <option value="vue">Vue.js</option>
+                            <option value="angular">Angular</option>
+                            <option value="nodejs">Node.js + Express</option>
+                            <option value="php">PHP + MySQL</option>
+                            <option value="django">Python + Django</option>
+                            <option value="flask">Python + Flask</option>
+                        </optgroup>
+                        <optgroup label="موبايل">
+                            <option value="flutter">Flutter</option>
+                            <option value="react-native">React Native</option>
+                            <option value="android">Android (Java/Kotlin)</option>
+                            <option value="ios">iOS (Swift)</option>
+                        </optgroup>
+                        <optgroup label="سطح المكتب">
+                            <option value="javafx">Java (JavaFX)</option>
+                            <option value="csharp-wpf">C# (WPF / Windows Forms)</option>
+                            <option value="python-tkinter">Python (Tkinter / PyQt)</option>
+                        </optgroup>
+                        <optgroup label="قواعد بيانات">
+                            <option value="mysql">MySQL</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="mongodb">MongoDB</option>
+                            <option value="sqlite">SQLite</option>
+                        </optgroup>
+                        <option value="other">أخرى / مفتوح</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="projDesc">وصف المشروع بالتفصيل *</label>
+                    <textarea id="projDesc" name="projDesc" style="min-height:120px;" placeholder="اشرح المشروع بالتفصيل: ما هو؟ من سيستخدمه؟ ما المشكلة التي يحلها؟ ما البيانات التي سيتعامل معها؟" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="projFeatures">المميزات والوظائف الأساسية *</label>
+                    <textarea id="projFeatures" name="projFeatures" style="min-height:120px;" placeholder="اذكر كل الوظائف المطلوبة مثال:&#10;- تسجيل المستخدمين&#10;- إضافة / تعديل / حذف بيانات&#10;- نظام بحث&#10;- تقارير و إحصائيات&#10;- لوحة تحكم للمدير..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="projUsers">أنواع المستخدمين / الأدوار</label>
+                    <textarea id="projUsers" name="projUsers" placeholder="مثال: مدير النظام، المستخدم العادي، الموظف، العميل... (ومن يصل لماذا)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="projDB">هل تحتاج قاعدة بيانات؟</label>
+                    <select id="projDB" name="projDB">
+                        <option value="yes">نعم، مطلوبة</option>
+                        <option value="no">لا</option>
+                        <option value="maybe">غير متأكد (اقترح الأنسب)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="projConstraints">قيود أو متطلبات خاصة</label>
+                    <textarea id="projConstraints" name="projConstraints" placeholder="مثال: يجب استخدام لغة معينة، يجب أن يعمل على Windows فقط، متطلبات الدكتور، لغة الواجهة عربي/إنجليزي..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="projDocs">هل تحتاج توثيق مع المشروع؟</label>
+                    <div class="toggles-row">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="projDocCode" name="projDocCode">
+                            <span>📝 تعليقات في الكود</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="projDocReadme" name="projDocReadme">
+                            <span>📄 ملف README / شرح</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="projDocDb" name="projDocDb">
+                            <span>🗃️ مخطط قاعدة البيانات (ERD)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="projDocFlow" name="projDocFlow">
+                            <span>🔄 مخطط تدفق (Flowchart)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="projNotes">أي معلومات أخرى</label>
+                    <textarea id="projNotes" name="projNotes" placeholder="أي شيء آخر يساعدنا في فهم ما تحتاجه..."></textarea>
+                </div>
+            </div>
+
+            <!-- ===== SUBMIT ===== -->
+            <div id="formActions" style="display:none;">
+                <hr class="section-divider">
+                <div class="form-actions">
+                    <a href="index.html" class="btn btn-secondary">إلغاء</a>
+                    <button type="button" class="btn btn-primary" onclick="submitForm()">إرسال الطلب</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        // ===================================================
+        // STATE
+        // ===================================================
+        let currentType = null;
+        let gamePageCount = 0;
+        let progPageCount = 0;
+        let voiceCount = 0;
+
+        // ===================================================
+        // PAGE TYPE OPTIONS
+        // ===================================================
+        const gamePageTypes = [
+            { value: 'start',       label: 'شاشة البداية / قائمة اللعبة الرئيسية' },
+            { value: 'story',       label: 'شاشة القصة / مقدمة درامية' },
+            { value: 'tutorial',    label: 'شاشة تعليمية / شرح طريقة اللعب' },
+            { value: 'gameplay',    label: 'شاشة اللعبة الأساسية (Gameplay)' },
+            { value: 'level',       label: 'مرحلة جديدة (Level Screen)' },
+            { value: 'level_clear', label: 'شاشة إنهاء مرحلة / تهانٍ' },
+            { value: 'score',       label: 'شاشة النتائج / الأعلى نقطة (Score / Leaderboard)' },
+            { value: 'game_over',   label: 'شاشة نهاية اللعبة (Game Over)' },
+            { value: 'win',         label: 'شاشة الفوز / الإنجاز' },
+            { value: 'settings',    label: 'شاشة الإعدادات (صوت / صعوبة...)' },
+            { value: 'pause',       label: 'شاشة الإيقاف المؤقت (Pause Menu)' },
+            { value: 'shop',        label: 'شاشة المتجر / تفعيل مكافآت' },
+            { value: 'map',         label: 'خريطة المراحل (Level Map)' },
+            { value: 'cutscene',    label: 'مشهد انتقالي / Cutscene' },
+            { value: 'other',       label: 'أخرى (اذكرها في وصف الشاشة)' },
+        ];
+
+        const progPageTypes = [
+            { value: 'main_menu',   label: 'قائمة رئيسية / واجهة ترحيب' },
+            { value: 'input',       label: 'شاشة إدخال بيانات' },
+            { value: 'output',      label: 'شاشة عرض نتائج / مخرجات' },
+            { value: 'list',        label: 'شاشة عرض قائمة (جدول / سجلات)' },
+            { value: 'detail',      label: 'شاشة تفاصيل عنصر معين' },
+            { value: 'report',      label: 'شاشة تقرير / إحصائيات' },
+            { value: 'settings',    label: 'شاشة إعدادات البرنامج' },
+            { value: 'login',       label: 'شاشة تسجيل دخول' },
+            { value: 'help',        label: 'شاشة مساعدة / تعليمات' },
+            { value: 'about',       label: 'شاشة "عن البرنامج"' },
+            { value: 'other',       label: 'أخرى' },
+        ];
+
+        // ===================================================
+        // TYPE SELECTION
+        // ===================================================
+        function selectType(type) {
+            currentType = type;
+
+            // Update cards
+            document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('card-' + type).classList.add('active');
+
+            // Hide all sub-forms
+            document.querySelectorAll('.sub-form').forEach(f => f.classList.remove('active'));
+            document.getElementById('form-' + type).classList.add('active');
+
+            // Show common fields + submit
+            document.getElementById('commonFields').style.display = 'block';
+            document.getElementById('formActions').style.display = 'block';
+
+            // Set min date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('deadline').min = today;
+
+            // Initialize page builders if empty
+            if (type === 'game' && gamePageCount === 0) addGamePage();
+            if (type === 'program' && progPageCount === 0) addProgPage();
+
+            // Setup listeners for toggles in the newly shown form
+            setupToggleListeners();
+        }
+
+        // ===================================================
+        // TOGGLE LOGIC FIX
+        // ===================================================
+        function setupToggleListeners() {
+            document.querySelectorAll('.toggle-item').forEach(item => {
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                if (!checkbox) return;
+
+                // Remove old listeners to avoid duplicates
+                item.onclick = null; 
+                
+                item.onclick = function(e) {
+                    // Prevent default if clicking the label itself to stop double toggle
+                    if (e.target !== checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                        checkbox.dispatchEvent(new Event('change'));
+                    }
+                };
+
+                checkbox.onchange = function() {
+                    if (this.checked) {
+                        item.classList.add('on');
+                    } else {
+                        item.classList.remove('on');
+                    }
+                    
+                    // Specific logic for voice section
+                    if (this.id === 'hasVoice') {
+                        toggleVoiceSection(this);
+                    }
+                };
+                
+                // Set initial state
+                if (checkbox.checked) item.classList.add('on');
+                else item.classList.remove('on');
+            });
+        }
+
+        // ===================================================
+        // GAME PAGE BUILDER
+        // ===================================================
+        function addGamePage() {
+            gamePageCount++;
+            const num = gamePageCount;
+            const container = document.getElementById('gamePagesContainer');
+
+            const options = gamePageTypes.map(t =>
+                `<option value="${t.value}">${t.label}</option>`
+            ).join('');
+
+            const entry = document.createElement('div');
+            entry.className = 'page-entry';
+            entry.id = 'game-page-' + num;
+            entry.innerHTML = `
+                <div class="page-entry-header">
+                    <span class="page-num">${num}</span>
+                    شاشة رقم ${num}
+                </div>
+                <button type="button" class="remove-page-btn" onclick="removePage('game-page-${num}')">✕ حذف</button>
+                <div class="form-group" style="margin-bottom:.6rem;">
+                    <label>نوع الشاشة</label>
+                    <select name="gamePage_type_${num}">
+                        ${options}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>وصف / ملاحظة على هذه الشاشة (اختياري)</label>
+                    <input type="text" name="gamePage_desc_${num}" placeholder="مثال: تحتوي على 3 أزرار، تظهر خلفية متحركة...">
+                </div>
+            `;
+            container.appendChild(entry);
+        }
+
+        // ===================================================
+        // PROGRAM PAGE BUILDER
+        // ===================================================
+        function addProgPage() {
+            progPageCount++;
+            const num = progPageCount;
+            const container = document.getElementById('progPagesContainer');
+
+            const options = progPageTypes.map(t =>
+                `<option value="${t.value}">${t.label}</option>`
+            ).join('');
+
+            const entry = document.createElement('div');
+            entry.className = 'page-entry';
+            entry.id = 'prog-page-' + num;
+            entry.innerHTML = `
+                <div class="page-entry-header">
+                    <span class="page-num">${num}</span>
+                    شاشة / وحدة رقم ${num}
+                </div>
+                <button type="button" class="remove-page-btn" onclick="removePage('prog-page-${num}')">✕ حذف</button>
+                <div class="form-group" style="margin-bottom:.6rem;">
+                    <label>نوع الشاشة / الوحدة</label>
+                    <select name="progPage_type_${num}">
+                        ${options}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>وصف / وظيفة هذه الشاشة (اختياري)</label>
+                    <input type="text" name="progPage_desc_${num}" placeholder="ما الذي يفعله المستخدم في هذه الشاشة؟">
+                </div>
+            `;
+            container.appendChild(entry);
+        }
+
+        // ===================================================
+        // REMOVE PAGE
+        // ===================================================
+        function removePage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ===================================================
+        // TOGGLE HELPERS (REMOVED UNUSED)
+        // ===================================================
+        function toggleVoiceSection(checkbox) {
+            const section = document.getElementById('voiceSection');
+            const isOn = checkbox.checked;
+            section.style.display = isOn ? 'block' : 'none';
+            if (isOn && voiceCount === 0) addVoice();
+        }
+
+        function addVoice() {
+            voiceCount++;
+            const num = voiceCount;
+            const container = document.getElementById('voiceContainer');
+
+            const entry = document.createElement('div');
+            entry.className = 'voice-entry';
+            entry.id = 'voice-' + num;
+            entry.innerHTML = `
+                <button type="button" class="remove-voice-btn" onclick="removeVoice('voice-${num}')">✕</button>
+                <div class="form-group" style="margin-bottom:.6rem;">
+                    <label>🎙️ الصوت رقم ${num} — متى / أين يُشغَّل؟</label>
+                    <input type="text" name="voice_location_${num}" placeholder="مثال: عند بداية اللعبة، عند الفوز، عند خسارة الحياة...">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>نص الصوت (ما الذي يُقال؟)</label>
+                    <textarea name="voice_text_${num}" placeholder="اكتب النص الذي سيُقرأ أو يُسمع..."></textarea>
+                </div>
+            `;
+            container.appendChild(entry);
+        }
+
+        function removeVoice(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ===================================================
+        // COLLECT GAME PAGES
+        // ===================================================
+        function collectGamePages() {
+            const pages = [];
+            document.querySelectorAll('#gamePagesContainer .page-entry').forEach((entry, i) => {
+                const id = entry.id.replace('game-page-', '');
+                const type = entry.querySelector(`select`);
+                const desc = entry.querySelector(`input[type="text"]`);
+                pages.push({
+                    pageNum: i + 1,
+                    type: type ? type.value : '',
+                    desc: desc ? desc.value : ''
+                });
+            });
+            return pages;
+        }
+
+        function collectProgPages() {
+            const pages = [];
+            document.querySelectorAll('#progPagesContainer .page-entry').forEach((entry, i) => {
+                const id = entry.id.replace('prog-page-', '');
+                const type = entry.querySelector(`select`);
+                const desc = entry.querySelector(`input[type="text"]`);
+                pages.push({
+                    pageNum: i + 1,
+                    type: type ? type.value : '',
+                    desc: desc ? desc.value : ''
+                });
+            });
+            return pages;
+        }
+
+        function collectVoices() {
+            const voices = [];
+            document.querySelectorAll('#voiceContainer .voice-entry').forEach((entry) => {
+                const id = entry.id.replace('voice-', '');
+                const loc  = entry.querySelector(`input[type="text"]`);
+                const text = entry.querySelector(`textarea`);
+                voices.push({
+                    location: loc  ? loc.value  : '',
+                    text:     text ? text.value : ''
+                });
+            });
+            return voices;
+        }
+
+        function collectToggles(names) {
+            const result = {};
+            names.forEach(n => {
+                const el = document.getElementById('btn-' + n);
+                result[n] = el ? el.checked : false;
+            });
+            return result;
+        }
+
+        function collectProjDocs() {
+            return {
+                codeComments: document.getElementById('projDocCode').checked,
+                readme:       document.getElementById('projDocReadme').checked,
+                erd:          document.getElementById('projDocDb').checked,
+                flowchart:    document.getElementById('projDocFlow').checked,
+            };
+        }
+
+        // ===================================================
+        // SUBMIT
+        // ===================================================
+        async function submitForm() {
+            if (!currentType) {
+                alert('❗ اختر نوع الطلب أولاً');
+                return;
+            }
+
+            const name  = document.getElementById('customerName').value.trim();
+            const email = document.getElementById('customerEmail').value.trim();
+            const deadline = document.getElementById('deadline').value;
+
+            if (!name || !email || !deadline) {
+                alert('❗ يرجى ملء جميع الحقول الإلزامية (الاسم، الإيميل، الموعد النهائي)');
+                return;
+            }
+
+            let details = {};
+
+            if (currentType === 'game') {
+                const desc  = document.getElementById('gameDesc').value.trim();
+                const style = document.getElementById('gameStyle').value;
+                const lang  = document.getElementById('gameLang').value;
+                if (!desc || !style || !lang) {
+                    alert('❗ أكمل حقول الوصف، الستايل، واللغة في تفاصيل اللعبة');
+                    return;
+                }
+                details = {
+                    description: desc,
+                    gameStyle:   style,
+                    gameLevels:  document.getElementById('gameLevels').value,
+                    language:    lang,
+                    pages:       collectGamePages(),
+                    uiButtons:   collectToggles(['home','sound','pause','score','timer','lives']),
+                    hasVoice:    document.getElementById('hasVoice').checked,
+                    voices:      collectVoices(),
+                    notes:       document.getElementById('gameNotes').value.trim(),
+                };
+
+            } else if (currentType === 'program') {
+                const desc     = document.getElementById('progDesc').value.trim();
+                const goal     = document.getElementById('progGoal').value.trim();
+                const features = document.getElementById('progFeatures').value.trim();
+                const lang     = document.getElementById('progLang').value;
+                if (!desc || !goal || !features || !lang) {
+                    alert('❗ أكمل جميع الحقول الإلزامية في تفاصيل البرنامج');
+                    return;
+                }
+                details = {
+                    description: desc,
+                    goal:        goal,
+                    features:    features,
+                    language:    lang,
+                    interface:   document.getElementById('progInterface').value,
+                    pages:       collectProgPages(),
+                    notes:       document.getElementById('progNotes').value.trim(),
+                };
+
+            } else if (currentType === 'project') {
+                const title    = document.getElementById('projTitle').value.trim();
+                const type     = document.getElementById('projType').value;
+                const desc     = document.getElementById('projDesc').value.trim();
+                const features = document.getElementById('projFeatures').value.trim();
+                if (!title || !type || !desc || !features) {
+                    alert('❗ أكمل جميع الحقول الإلزامية في تفاصيل المشروع');
+                    return;
+                }
+                details = {
+                    title:        title,
+                    type:         type,
+                    platform:     document.getElementById('projPlatform').value,
+                    description:  desc,
+                    features:     features,
+                    users:        document.getElementById('projUsers').value.trim(),
+                    database:     document.getElementById('projDB').value,
+                    constraints:  document.getElementById('projConstraints').value.trim(),
+                    docs:         collectProjDocs(),
+                    notes:        document.getElementById('projNotes').value.trim(),
+                };
+            }
+
+            const formData = {
+                service_type:   'coding_' + currentType,
+                customer_name:  name,
+                customer_email: email,
+                details: {
+                    ...details,
+                    deadline: deadline,
+                    subType: currentType,
+                }
+            };
+
+            try {
+                const response = await fetch(API_BASE + '/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('✅ تم إرسال طلبك بنجاح! سنبدأ العمل عليه فوراً');
+                    window.location.href = 'my-orders.html?email=' + encodeURIComponent(email);
+                } else {
+                    alert('❌ حدث خطأ: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ حدث خطأ في الاتصال بالخادم');
+            }
+        }
+    </script>
+</body>
+</html>
